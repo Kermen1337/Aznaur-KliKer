@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Кликер Азнаура | Семечковая ферма</title>
+    <!-- Премиум шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #1b2a1f, #0a0f0c);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Тёплые ореховые свечения */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 70% 20%, rgba(210, 160, 70, 0.12), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            width: 80%;
+            height: 50%;
+            background: radial-gradient(ellipse at 80% 100%, rgba(180, 130, 50, 0.12), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+            max-width: 1300px;
+            margin: 0 auto;
+            backdrop-filter: blur(2px);
+            animation: fadeSlideUp 1.4s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        /* ГЛАВНАЯ НАДПИСЬ: КЛИКЕР АЗНАУРА */
+        .majestic-title {
+            font-size: clamp(2.6rem, 12vw, 7rem);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #F9E0A0 0%, #E6C27A 25%, #F7D88C 50%, #FFE1A5 75%, #E0B05E 100%);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 18px rgba(210, 150, 40, 0.4), 0 0 30px rgba(0,0,0,0.2);
+            animation: shimmerGold 6s linear infinite, floatSubtle 4s ease-in-out infinite;
+            transition: transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 620px) {
+            .majestic-title {
+                white-space: normal;
+                word-break: keep-all;
+                line-height: 1.2;
+            }
+        }
+
+        /* Подзаголовок про семечки */
+        .sub {
+            font-size: clamp(0.85rem, 4vw, 1.3rem);
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            background: linear-gradient(120deg, #e0cf9a, #f5e2b3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-top: 0.2rem;
+            opacity: 0.9;
+        }
+
+        .radiant-line {
+            width: 120px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #e9c891, #f3ddab, #e9c891, transparent);
+            margin: 0.2rem auto 0;
+            border-radius: 4px;
+            box-shadow: 0 0 8px #e7bc6e;
+            animation: pulseWidth 2.8s infinite alternate;
+        }
+
+        /* ========= ОСНОВНОЙ БЛОК КЛИКЕРА – СЕМЕЧКИ ========= */
+        .clicker-realm {
+            margin-top: 1rem;
+            background: rgba(15, 20, 10, 0.65);
+            backdrop-filter: blur(14px);
+            border-radius: 70px;
+            padding: 1.8rem 2.2rem;
+            border: 1px solid rgba(235, 190, 100, 0.55);
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,240,170,0.1);
+            transition: all 0.3s;
+            width: 100%;
+            max-width: 620px;
+        }
+
+        .counter-panel {
+            text-align: center;
+        }
+
+        .seed-stats {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.8rem;
+        }
+
+        .seed-label {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #FFF3DE;
+            text-transform: uppercase;
+            background: rgba(0,0,0,0.45);
+            padding: 0.3rem 1.2rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            font-family: monospace;
+        }
+
+        .counter-value {
+            font-size: 4.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFE0A0, #E2B35C);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(235, 170, 60, 0.6);
+            letter-spacing: 4px;
+            font-family: monospace;
+            transition: transform 0.1s ease;
+            display: inline-block;
+            min-width: 180px;
+        }
+
+        /* КНОПКА – СОБРАТЬ СЕМЕЧКУ */
+        .clicker-button {
+            background: radial-gradient(circle at 30% 10%, #F6DA94, #C2913E);
+            border: none;
+            width: 100%;
+            max-width: 380px;
+            padding: 1.1rem 2rem;
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: inherit;
+            text-transform: uppercase;
+            color: #2D1E06;
+            text-shadow: 0 1px 0 #FFE5B0;
+            border-radius: 80px;
+            cursor: pointer;
+            box-shadow: 0 15px 0 #7A4E1A, 0 6px 25px rgba(0,0,0,0.4);
+            transition: 0.08s linear;
+            letter-spacing: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin: 0 auto;
+        }
+
+        .clicker-button:active {
+            transform: translateY(6px);
+            box-shadow: 0 5px 0 #7A4E1A;
+        }
+
+        .clicker-button span {
+            font-size: 2rem;
+            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.3));
+        }
+
+        /* Анимация при клике на счётчик */
+        @keyframes counterPop {
+            0% { transform: scale(1); opacity: 1; text-shadow: 0 0 0px #fdcc8a;}
+            50% { transform: scale(1.2); text-shadow: 0 0 20px #ffbd5a; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .counter-pop {
+            animation: counterPop 0.2s cubic-bezier(0.2, 1.6, 0.4, 1);
+        }
+
+        /* Частички-семечки при клике */
+        .seed-particle {
+            position: fixed;
+            pointer-events: none;
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, #F1D48A, #C6892E);
+            border-radius: 50%;
+            filter: blur(0.8px);
+            z-index: 1000;
+            animation: seedFly 0.8s forwards ease-out;
+        }
+
+        @keyframes seedFly {
+            0% {
+                opacity: 0.9;
+                transform: scale(0.6) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.2) translateY(-70px) translateX(20px) rotate(30deg);
+            }
+        }
+
+        /* Стеклянный элемент с ароматом семечек */
+        .glass-ornament {
+            margin-top: 0.2rem;
+            display: inline-flex;
+            backdrop-filter: blur(12px);
+            background: rgba(15, 20, 8, 0.55);
+            border: 1px solid rgba(235, 190, 100, 0.5);
+            border-radius: 80px;
+            padding: 0.7rem 1.8rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #FFF5E6;
+        }
+
+        /* Приветственное сообщение */
+        .welcome-chime {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: #faeaba;
+            font-size: 0.8rem;
+            border-left: 3px solid #e9bc6e;
+            pointer-events: none;
+            z-index: 99;
+            font-weight: 500;
+            opacity: 0;
+            animation: fadeInUp 0.8s forwards 1.2s;
+        }
+
+        /* Звёздное поле под семечковую тему */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .star {
+            position: absolute;
+            background-color: #f7e4b3;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 3s infinite alternate;
+            box-shadow: 0 0 5px #fbd788;
+        }
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(55px);
+            z-index: 0;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .orb-1 { width: 45vw; height: 45vw; background: radial-gradient(circle, #ebcf97, #6b471a); bottom: -20vh; left: -15vw; opacity: 0.2; }
+        .orb-2 { width: 55vh; height: 55vh; background: radial-gradient(circle, #af8d4c, #2f200b); top: -20vh; right: -15vh; opacity: 0.25; }
+
+        /* Анимации */
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(45px) scale(0.96); filter: blur(6px);}
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0);}
+        }
+        @keyframes shimmerGold {
+            0% { background-position: 0% 50%;}
+            100% { background-position: 100% 50%;}
+        }
+        @keyframes floatSubtle {
+            0% { transform: translateY(0px);}
+            50% { transform: translateY(-8px);}
+            100% { transform: translateY(0px);}
+        }
+        @keyframes pulseWidth {
+            0% { width: 100px; opacity: 0.5;}
+            100% { width: 180px; opacity: 1;}
+        }
+        @keyframes twinkle {
+            0% { opacity: 0; transform: scale(0.5);}
+            100% { opacity: 0.9; transform: scale(1.2);}
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px);}
+            to { opacity: 0.85; transform: translateY(0);}
+        }
+
+        @media (max-width: 550px) {
+            .clicker-button { font-size: 1.5rem; padding: 0.8rem 1rem; max-width: 270px; gap: 8px; }
+            .counter-value { font-size: 2.8rem; min-width: 130px; }
+            .seed-label { font-size: 1.2rem; }
+            .clicker-realm { padding: 1.2rem 1.2rem; }
+            .glass-ornament { font-size: 0.7rem; padding: 0.5rem 1rem;}
+        }
+    </style>
+</head>
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="stars" id="starsContainer"></div>
+
+    <div class="hero">
+        <!-- ГЛАВНАЯ НАДПИСЬ: КЛИКЕР АЗНАУРА -->
+        <h1 class="majestic-title" id="mainTitle">КЛИКЕР АЗНАУРА</h1>
+        <div class="radiant-line"></div>
+        <div class="sub">★ каждая семечка — на счету ★</div>
+        
+        <!-- ОСНОВНОЙ БЛОК: СЕМЕЧКИ -->
+        <div class="clicker-realm">
+            <div class="counter-panel">
+                <div class="seed-stats">
+                    <span class="seed-label">🌻 СЕМЕЧКИ:</span>
+                    <span class="counter-value" id="seedCounter">0</span>
+                </div>
+                <button class="clicker-button" id="clickerBtn">
+                    <span>🌱</span> +1 СЕМЕЧКА <span>✨</span>
+                </button>
+                <div style="margin-top: 1rem; font-size: 0.75rem; opacity: 0.7; letter-spacing: 1px;">
+                    ✦ кликай — Азнаур одобряет ✦
+                </div>
+            </div>
+        </div>
+        
+        <div class="glass-ornament">
+            ✦ урожайный кликер от Азнаура ✦
+        </div>
+    </div>
+
+    <div class="welcome-chime" id="welcomeMessage">
+        🌻 ДОБРО ПОЖАЛОВАТЬ В КЛИКЕР АЗНАУРА 🌻 СОБИРАЙ СЕМЕЧКИ 🌻
+    </div>
+
+    <script>
+        (function() {
+            // --- СЧЁТЧИК СЕМЕЧЕК (кликер +1) ---
+            let seedCount = 0;
+            const counterElement = document.getElementById('seedCounter');
+            const clickButton = document.getElementById('clickerBtn');
+            
+            // Обновление интерфейса семечек
+            function updateCounterUI() {
+                if (counterElement) {
+                    counterElement.innerText = seedCount;
+                    counterElement.classList.remove('counter-pop');
+                    void counterElement.offsetWidth;
+                    counterElement.classList.add('counter-pop');
+                }
+                document.title = `(${seedCount}) Кликер Азнаура | Семечки`;
+            }
+            
+            // Частички-семечки при клике
+            function createSeedParticles(x, y) {
+                const particleCount = 10 + Math.floor(Math.random() * 14);
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('seed-particle');
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = 15 + Math.random() * 65;
+                    particle.style.left = `${x + (Math.random() - 0.5) * 26}px`;
+                    particle.style.top = `${y + (Math.random() - 0.5) * 26}px`;
+                    particle.style.animation = `seedFly 0.7s forwards ease-out`;
+                    document.body.appendChild(particle);
+                    setTimeout(() => {
+                        if (particle && particle.remove) particle.remove();
+                    }, 800);
+                }
+            }
+            
+            // Главная функция добавления семечки
+            function addSeed(event) {
+                seedCount++;
+                updateCounterUI();
+                
+                // Анимация кнопки
+                if (clickButton) {
+                    clickButton.style.transform = 'scale(0.97)';
+                    setTimeout(() => {
+                        if (clickButton) clickButton.style.transform = '';
+                    }, 100);
+                }
+                
+                // Определяем координаты для визуальных эффектов
+                let clientX, clientY;
+                if (event && (event.clientX || (event.touches && event.touches[0]))) {
+                    if (event.clientX) {
+                        clientX = event.clientX;
+                        clientY = event.clientY;
+                    } else if (event.touches) {
+                        clientX = event.touches[0].clientX;
+                        clientY = event.touches[0].clientY;
+                    } else {
+                        const rect = clickButton?.getBoundingClientRect();
+                        if (rect) {
+                            clientX = rect.left + rect.width / 2;
+                            clientY = rect.top + rect.height / 2;
+                        }
+                    }
+                } else {
+                    const rect = clickButton?.getBoundingClientRect();
+                    if (rect) {
+                        clientX = rect.left + rect.width / 2;
+                        clientY = rect.top + rect.height / 2;
+                    }
+                }
+                
+                if (clientX && clientY) {
+                    createSeedParticles(clientX, clientY);
+                } else {
+                    createSeedParticles(window.innerWidth / 2, window.innerHeight / 2);
+                }
+                
+                // Всплывающая надпись "+1 семечка"
+                const floatingText = document.createElement('div');
+                floatingText.innerText = '+1 🌻 СЕМЕЧКА';
+                floatingText.style.position = 'fixed';
+                floatingText.style.left = clientX ? `${clientX - 55}px` : '50%';
+                floatingText.style.top = clientY ? `${clientY - 40}px` : '50%';
+                floatingText.style.color = '#FFF0B5';
+                floatingText.style.fontWeight = 'bold';
+                floatingText.style.fontSize = '1.4rem';
+                floatingText.style.textShadow = '0 0 5px #B97F2E';
+                floatingText.style.pointerEvents = 'none';
+                floatingText.style.zIndex = '1001';
+                floatingText.style.fontFamily = 'monospace';
+                floatingText.style.whiteSpace = 'nowrap';
+                floatingText.style.opacity = '1';
+                floatingText.style.transition = 'transform 0.4s ease-out, opacity 0.5s';
+                floatingText.style.transform = 'translateY(0px)';
+                document.body.appendChild(floatingText);
+                requestAnimationFrame(() => {
+                    floatingText.style.transform = 'translateY(-50px)';
+                    floatingText.style.opacity = '0';
+                });
+                setTimeout(() => {
+                    if (floatingText && floatingText.remove) floatingText.remove();
+                }, 600);
+            }
+            
+            // Обработчики кнопки
+            if (clickButton) {
+                clickButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    addSeed(e);
+                });
+                clickButton.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    addSeed(touch);
+                });
+            }
+            
+            // --- ЗВЁЗДЫ И ДЕКОР ---
+            const starsContainer = document.getElementById('starsContainer');
+            const STAR_COUNT = 140;
+            function createStars() {
+                if (!starsContainer) return;
+                starsContainer.innerHTML = '';
+                for (let i = 0; i < STAR_COUNT; i++) {
+                    const star = document.createElement('div');
+                    star.classList.add('star');
+                    const size = Math.random() * 3.5 + 1.5;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.animationDuration = `${Math.random() * 2.5 + 1.8}s`;
+                    star.style.animationDelay = `${Math.random() * 5}s`;
+                    starsContainer.appendChild(star);
+                }
+            }
+            createStars();
+            
+            // Параллакс (лёгкое движение)
+            document.addEventListener('mousemove', (e) => {
+                const moveX = (e.clientX - window.innerWidth / 2) / 70;
+                const moveY = (e.clientY - window.innerHeight / 2) / 70;
+                const starsAll = document.querySelectorAll('.star');
+                starsAll.forEach((star, idx) => {
+                    const speed = 0.02 + (idx % 7) / 100;
+                    star.style.transform = `translate(${moveX * speed}px, ${moveY * speed}px)`;
+                });
+                const orb1 = document.querySelector('.orb-1');
+                const orb2 = document.querySelector('.orb-2');
+                if (orb1) orb1.style.transform = `translate(${moveX * 0.08}px, ${moveY * 0.05}px)`;
+                if (orb2) orb2.style.transform = `translate(${-moveX * 0.05}px, ${-moveY * 0.03}px)`;
+            });
+            
+            // Мерцание линии
+            const radiantLine = document.querySelector('.radiant-line');
+            if (radiantLine) {
+                setInterval(() => {
+                    const brightness = Math.sin(Date.now() / 1800) * 0.4 + 0.6;
+                    radiantLine.style.boxShadow = `0 0 ${brightness * 12}px #e9bc6e`;
+                }, 200);
+            }
+            
+            // Эффект золотого сияния на заголовке
+            const titleElem = document.getElementById('mainTitle');
+            if (titleElem) {
+                document.addEventListener('mousemove', function(e) {
+                    const mouseX = e.clientX / window.innerWidth;
+                    const mouseY = e.clientY / window.innerHeight;
+                    titleElem.style.backgroundPosition = `${mouseX * 100}% ${mouseY * 100}%`;
+                });
+                let timeoutId;
+                document.addEventListener('mousemove', function() {
+                    if (timeoutId) clearTimeout(timeoutId);
+                    timeoutId = setTimeout(() => {
+                        if (titleElem) titleElem.style.backgroundPosition = '';
+                    }, 800);
+                });
+                // Бонус: двойной клик по названию тоже добавляет семечку
+                titleElem.addEventListener('dblclick', (e) => {
+                    addSeed(e);
+                    const flash = document.createElement('div');
+                    flash.style.position = 'fixed';
+                    flash.style.top = 0; flash.style.left = 0; flash.style.width = '100%'; flash.style.height = '100%';
+                    flash.style.backgroundColor = 'rgba(245, 200, 90, 0.12)';
+                    flash.style.pointerEvents = 'none';
+                    flash.style.zIndex = 999;
+                    document.body.appendChild(flash);
+                    setTimeout(() => flash.remove(), 200);
+                });
+            }
+            
+            // Анимация появления элементов
+            const subElem = document.querySelector('.sub');
+            const glassElem = document.querySelector('.glass-ornament');
+            if (subElem) {
+                subElem.style.opacity = '0';
+                subElem.style.transform = 'translateY(12px)';
+                setTimeout(() => {
+                    if (subElem) {
+                        subElem.style.transition = 'opacity 0.9s cubic-bezier(0.2, 0.9, 0.4, 1.1), transform 0.8s ease';
+                        subElem.style.opacity = '1';
+                        subElem.style.transform = 'translateY(0)';
+                    }
+                }, 300);
+            }
+            if (glassElem) {
+                glassElem.style.opacity = '0';
+                glassElem.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    if (glassElem) {
+                        glassElem.style.transition = 'opacity 0.8s ease, transform 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.2)';
+                        glassElem.style.opacity = '1';
+                        glassElem.style.transform = 'scale(1)';
+                    }
+                }, 500);
+            }
+            
+            // Динамическое приветствие / сообщение о семечках
+            let welcomeDiv = document.getElementById('welcomeMessage');
+            function updateWelcomeMessage() {
+                if (welcomeDiv) {
+                    if (seedCount === 0) welcomeDiv.innerHTML = '🌻 АЗНАУР ЖДЁТ ТВОЙ КЛИК! СОБИРАЙ СЕМЕЧКИ 🌻';
+                    else if (seedCount === 1) welcomeDiv.innerHTML = '🌱 ПЕРВАЯ СЕМЕЧКА! АЗНАУР ГОРДИТСЯ 🌱';
+                    else if (seedCount < 10) welcomeDiv.innerHTML = `✨ ${seedCount} СЕМЕЧЕК В КОПИЛКЕ ✨ КЛИКАЙ ЕЩЁ ✨`;
+                    else if (seedCount < 50) welcomeDiv.innerHTML = `🍂 УРОЖАЙ РАСТЁТ: ${seedCount} СЕМЕЧЕК 🍂`;
+                    else welcomeDiv.innerHTML = `🏆 МОЩЬ АЗНАУРА: ${seedCount} СЕМЕЧЕК! ТЫ ЛЕГЕНДА 🏆`;
+                }
+            }
+            
+            // Эпические моменты: круглые числа, 100, 250, 500 семечек
+            function checkMilestone() {
+                const milestones = [10, 25, 50, 100, 250, 500, 1000];
+                if (milestones.includes(seedCount) || (seedCount > 0 && seedCount % 100 === 0)) {
+                    const milestoneMsg = document.createElement('div');
+                    let text = '';
+                    if (seedCount === 10) text = '🎉 10 СЕМЕЧЕК! АЗНАУР РАД 🎉';
+                    else if (seedCount === 25) text = '🌟 25 СЕМЕЧЕК! ЗОЛОТОЙ УРОЖАЙ 🌟';
+                    else if (seedCount === 50) text = '⭐⭐ 50 СЕМЕЧЕК! СИЛА РАСТЁТ ⭐⭐';
+                    else if (seedCount === 100) text = '💯 100 СЕМЕЧЕК! ТЫ ГЕРОЙ СЕМЕЧКОВОГО ПОЛЯ 💯';
+                    else if (seedCount === 250) text = '🏅 250 СЕМЕЧЕК! ИМЯ АЗНАУРА ВЕЛИКО 🏅';
+                    else if (seedCount === 500) text = '🔥 500 СЕМЕЧЕК! НАСТОЯЩАЯ КЛАДОВАЯ 🔥';
+                    else if (seedCount === 1000) text = '👑 1000 СЕМЕЧЕК! АЗНАУР В ВОСТОРГЕ 👑';
+                    else text = `✨ ${seedCount} СЕМЕЧЕК! НОВЫЙ РУБЕЖ ✨`;
+                    
+                    milestoneMsg.innerText = text;
+                    milestoneMsg.style.position = 'fixed';
+                    milestoneMsg.style.bottom = '30%';
+                    milestoneMsg.style.left = '50%';
+                    milestoneMsg.style.transform = 'translateX(-50%)';
+                    milestoneMsg.style.backgroundColor = 'rgba(0,0,0,0.8)';
+                    milestoneMsg.style.backdropFilter = 'blur(12px)';
+                    milestoneMsg.style.padding = '12px 28px';
+                    milestoneMsg.style.borderRadius = '60px';
+                    milestoneMsg.style.color = '#FFE1A0';
+                    milestoneMsg.style.fontWeight = 'bold';
+                    milestoneMsg.style.fontSize = '1.2rem';
+                    milestoneMsg.style.zIndex = '2000';
+                    milestoneMsg.style.border = '1px solid #E7B15A';
+                    milestoneMsg.style.whiteSpace = 'nowrap';
+                    document.body.appendChild(milestoneMsg);
+                    setTimeout(() => milestoneMsg.remove(), 2100);
+                }
+            }
+            
+            // Расширяем функцию addSeed вызовом обновления приветствия и проверки вех
+            const originalAdd = addSeed;
+            window.extendedAdd = function(e) {
+                originalAdd(e);
+                updateWelcomeMessage();
+                checkMilestone();
+            };
+            
+            // Переопределяем обработчики, чтобы использовать расширенную версию
+            if (clickButton) {
+                const newHandler = (e) => {
+                    if (e.type === 'click' || e.type === 'touchstart') {
+                        e.preventDefault();
+                        window.extendedAdd(e);
+                    }
+                };
+                // Удаляем старые и ставим новые
+                clickButton.removeEventListener('click', clickButton.click);
+                clickButton.removeEventListener('touchstart', clickButton.touchstart);
+                clickButton.addEventListener('click', newHandler);
+                clickButton.addEventListener('touchstart', newHandler);
+            }
+            
+            // Инициализация приветственного сообщения
+            updateWelcomeMessage();
+            console.log("%c🌻 КЛИКЕР АЗНАУРА — СОБИРАЙ СЕМЕЧКИ! 🌻", "color: #f7cf7c; font-size: 16px; font-weight: bold;");
+        })();
+    </script>
+</body>
+</html>
